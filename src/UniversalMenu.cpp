@@ -44,19 +44,19 @@ void UniversalMenu::ConstructFlatrim()
 void UniversalMenu::ConstructVR(bool a_registerForHudModeChangeEvent, bool a_matchAsTopMenu, bool a_queueUpdateFixup)
 {
 	//logger::trace("UniversalMenu::ConstructVR");
-	this->unk30 = RE::UI_MENU_Unk09::kNone;
+	this->renderTarget = RE::VRMenuRenderTarget::kNone;
 	this->inputContext.set(static_cast<Context>(22));
 
 	this->registerForHudModeChangeEvent = a_registerForHudModeChangeEvent;
 	this->matchAsTopMenu = a_matchAsTopMenu;
 	this->queueUpdateFixup = a_queueUpdateFixup;
-	this->Unk_09(RE::UI_MENU_Unk09::kNone);
+	this->SetRenderTarget(RE::VRMenuRenderTarget::kNone);
 	this->menuFlags.set(
 		RE::UI_MENU_FLAGS::kRequiresUpdate,
 		RE::UI_MENU_FLAGS::kAllowSaving,
 		RE::UI_MENU_FLAGS::kAssignCursorToRenderer);
 	this->depthPriority = static_cast<int8_t>(2);
-	this->unk34 = static_cast<std::byte>(1);
+	this->unk34 = static_cast<std::uint8_t>(1);
 	this->menuName = "N/A";
 	if (this->registerForHudModeChangeEvent) {
 		// TODO: Register the menu for the hud mode change event
@@ -85,12 +85,13 @@ RE::UI_MESSAGE_RESULTS UniversalMenu::ProcessMessage(RE::UIMessage& a_message)
 	}
 }
 
-void UniversalMenu::Unk_09(RE::UI_MENU_Unk09 a_unk)
+void UniversalMenu::SetRenderTarget(RE::VRMenuRenderTarget a_target)
 {
-	assert(REL::Module::IsVR());
-	using func_t = decltype(&UniversalMenu::Unk_09);
-	REL::Relocation<func_t> func{ REL::Offset(0x53C220) };
-	return func(this, a_unk);
+	IMenu::SetRenderTarget(a_target);
+}
+
+void UniversalMenu::ResetOnShow() {
+	IMenu::ResetOnShow();
 }
 
 void UniversalMenu::SetupMenuNode()
