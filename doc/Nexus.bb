@@ -82,6 +82,14 @@ Make sure there is a comma after each menu on the whitelist, except the last one
 This happens if [url=https://www.nexusmods.com/skyrimspecialedition/mods/13048]PapyrusUtil[/url] is missing or outdated. Make sure you're using the latest version and it isn't getting overwritten by another mod.
 [/list]
 [list]
+[*][color=#f6b26b][b]The size and position settings don't apply immediately[/b][/color]
+This is caused by Better Third Person Selection's experimental 3D QuickLoot widget. You can disable it in the BTPS MCM.
+[/list]
+[list]
+[*][color=#f6b26b][b]The game crashes when I press Q[/b][/color]
+This is caused by Inventory Interface Information Injector version 1.1.1. Downgrade to version 1.1.0.
+[/list]
+[list]
 [*][color=#f6b26b][b]I have another issue[/b][/color]
 Bugs and feature requests are best posted directly to the [url=https://github.com/MissCorruption/QuickLootIE/issues]GitHub repository[/url], but we also try to keep an eye on the Nexus page. Before posting, please read the sticky posts in the comments section and use the search function to check whether someone else has already informed us of the issue.
 [/list]
