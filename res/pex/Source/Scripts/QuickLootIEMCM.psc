@@ -1344,15 +1344,17 @@ endfunction
 
 function ImportSettings_Sorting(string path)
 	string[] temp = JsonUtil.PathStringElements(path, "SortRulesActive")
-	if temp != None
+	if temp
 		QLIE_SortRulesActive = temp
 		return
 	endif
 
 	; keep old presets compatible
 	temp = JsonUtil.PathStringElements(path, "SortRules")
-	if temp != None
+	if temp
 		QLIE_SortRulesActive = temp
+	else
+		QLIE_SortRulesActive = GetSortingPreset(0)
 	endif
 endfunction
 
