@@ -61,7 +61,7 @@ namespace QuickLoot::Integrations
 
 		static inline API_V0* _api;
 		static constexpr const char* _pluginName = "BetterThirdPersonSelection.dll";
-		static [[nodiscard]] void* RequestPluginAPI(Version apiVersion = Version::V0)
+		[[nodiscard]] static void* RequestPluginAPI(Version apiVersion = Version::V0)
 		{
 			HMODULE pluginHandle = GetModuleHandleA(_pluginName);
 			if (!pluginHandle)
