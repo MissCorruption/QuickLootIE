@@ -539,14 +539,30 @@ namespace QuickLoot::Items
 	{
 		// https://github.com/ahzaab/moreHUDSE/blob/0b6995a8628cec786f822d2e177eae46dcee0569/src/AHZTarget.cpp#L185
 
+		const auto formType = _object->formType;
+		if (formType != RE::FormType::Weapon &&
+			formType != RE::FormType::Armor &&
+			formType != RE::FormType::Ammo &&
+			formType != RE::FormType::Projectile) {
+
+			return EnchantmentType::kNone;
+		}
+
 		static const auto magicDisallowEnchanting = KnownForms::MagicDisallowEnchanting.LookupForm<RE::BGSKeyword>();
 
+		const auto keywordForm = skyrim_cast<RE::BGSKeywordForm*>(_object);
 		const auto enchantable = skyrim_cast<RE::TESEnchantableForm*>(_object);
 		auto enchantment = enchantable ? enchantable->formEnchanting : nullptr;
+		bool isCustomEnchantment = false;
+
+		if (!keywordForm || keywordForm->HasKeyword(magicDisallowEnchanting)) {
+			return EnchantmentType::kCannotDisenchant;
+		}
 
 		if (const auto reference = _dropRef.get()) {
 			if (const auto extraEnchantment = reference->extraList.GetByType<RE::ExtraEnchantment>()) {
 				enchantment = extraEnchantment->enchantment;
+				isCustomEnchantment = true;
 			}
 		}
 
@@ -554,25 +570,22 @@ namespace QuickLoot::Items
 			return EnchantmentType::kNone;
 		}
 
-		if (enchantment->HasKeyword(magicDisallowEnchanting)) {
-			return EnchantmentType::kCannotDisenchant;
-		}
-
-		if (enchantment->formFlags & RE::TESForm::RecordFlags::kKnown) {
-			return EnchantmentType::kKnown;
-		}
-
-		if (const auto baseEnchantment = enchantment->data.baseEnchantment) {
-			if (baseEnchantment->HasKeyword(magicDisallowEnchanting)) {
+		for (int i = 0; i < 3 && enchantment; i++) {
+			if (enchantment->HasKeyword(magicDisallowEnchanting)) {
 				return EnchantmentType::kCannotDisenchant;
 			}
 
-			if (baseEnchantment->formFlags & RE::TESForm::RecordFlags::kKnown) {
+			if (enchantment->formFlags & RE::TESForm::RecordFlags::kKnown) {
 				return EnchantmentType::kKnown;
 			}
+
+			enchantment = enchantment->data.baseEnchantment;
 		}
 
-		return EnchantmentType::kUnknown;
+		// The assumption here is that any enchantments not present on the base item
+		// were added by the player and must therefore be known. Not sure if that really
+		// holds true, but it's what moreHUD does.
+		return isCustomEnchantment ? EnchantmentType::kKnown : EnchantmentType::kUnknown;
 	}
 
 	// Native calls
