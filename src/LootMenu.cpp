@@ -594,6 +594,7 @@ namespace QuickLoot
 			for (auto stack : inventory) {
 				auto s = std::make_unique<Items::QuickLootItemStack>(stack.entry, _container, stack.dropRef);
 				s->LoadData();
+				s->ClearExtraDataLists();
 				_inventory.emplace_back(std::move(s));
 			}
 

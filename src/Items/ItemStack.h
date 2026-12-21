@@ -26,6 +26,7 @@ namespace QuickLoot::Items
 		[[nodiscard]] virtual RE::GFxValue& BuildDataObject(RE::GFxMovieView* view) const;
 
 		virtual void LoadData() const;
+		void ClearExtraDataLists();
 
 		void TakeStack(RE::Actor* actor) const;
 		void TakeOne(RE::Actor* actor) const;

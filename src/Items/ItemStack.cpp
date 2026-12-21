@@ -30,6 +30,11 @@ namespace QuickLoot::Items
 		_data.enchantmentType = GetEnchantmentType();
 	}
 
+	void ItemStack::ClearExtraDataLists()
+	{
+		_entry->extraLists->clear();
+	}
+
 	RE::GFxValue BuildBasicFormInfoObject(RE::GFxMovieView* view, RE::TESForm* form)
 	{
 		if (!form) {
