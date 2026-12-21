@@ -26,8 +26,6 @@ namespace QuickLoot::Items
 		SkyUiProcessEntry();
 		SkyUiSelectIcon();
 
-		I4ExtendItemData();
-
 		// MoreHUD enchantment type
 		_data.enchantmentType = GetEnchantmentType();
 	}
@@ -85,10 +83,6 @@ namespace QuickLoot::Items
 		ExtendKeywordsObject(keywords, form);
 
 		return keywords;
-	}
-
-	void ItemStack::I4ExtendItemData() const
-	{
 	}
 
 	RE::GFxValue& ItemStack::BuildDataObject(RE::GFxMovieView* view) const
@@ -321,45 +315,42 @@ namespace QuickLoot::Items
 		}
 	}
 
-	void ItemStack::Use(RE::Actor* actor) const
+	bool ItemStack::Use(RE::Actor* actor) const
 	{
-		switch (_entry->object->formType.get()) {
-		case RE::FormType::Book:
-		case RE::FormType::Ammo:
-			TakeStack(actor);
-			break;
-
-		default:
-			TakeOne(actor);
-			break;
-		}
-
-		const auto extraList = !_entry->extraLists || _entry->extraLists->empty() ? nullptr : _entry->extraLists->front();
-
 		switch (_entry->object->formType.get()) {
 		case RE::FormType::Book:
 			{
 				const auto book = skyrim_cast<RE::TESObjectBOOK*>(_entry->object);
-				if (!book)
-					break;
+				if (!book) {
+					return false;
+				}
 
 				if (book->TeachesSpell()) {
-					const auto player = RE::PlayerCharacter::GetSingleton();
-					if (book->Read(player)) {
-						player->RemoveItem(book, 1, RE::ITEM_REMOVE_REASON::kRemove, extraList, nullptr);
+					if (book->Read(actor)) {
+						// This assumes books are never dropRefs. The game does the same.
+						_container.get()->RemoveItem(book, 1, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
 					}
 				} else {
 					RE::NiMatrix3 rot{};
 					rot.SetEulerAnglesXYZ(-0.05f, -0.05f, 1.50f);
-					RE::BookMenu::OpenMenuFromBaseForm(book, extraList, {}, rot, 1, true);
+					RE::BookMenu::OpenMenuFromBaseForm(book, nullptr, {}, rot, 1, true);
 				}
-				break;
+				return false;
+			}
+
+		case RE::FormType::Ammo:
+			{
+				TakeStack(actor);
+				// Passing 0 as the count means equip all of that type.
+				RE::ActorEquipManager::GetSingleton()->EquipObject(actor, _entry->object, nullptr, 0, nullptr, false, false, true, false);
+				return true;
 			}
 
 		default:
 			{
-				RE::ActorEquipManager::GetSingleton()->EquipObject(actor, _entry->object, extraList, _entry->countDelta, nullptr, false, false, true, false);
-				break;
+				TakeOne(actor);
+				RE::ActorEquipManager::GetSingleton()->EquipObject(actor, _entry->object, nullptr, 1, nullptr, false, false, true, false);
+				return true;
 			}
 		}
 	}

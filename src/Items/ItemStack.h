@@ -30,7 +30,7 @@ namespace QuickLoot::Items
 		void TakeStack(RE::Actor* actor) const;
 		void TakeOne(RE::Actor* actor) const;
 		void Take(RE::Actor* actor, int count) const;
-		void Use(RE::Actor* actor) const;
+		bool Use(RE::Actor* actor) const;
 		const char* GetUseLabel() const;
 
 	protected:
@@ -85,8 +85,6 @@ namespace QuickLoot::Items
 		void SkyUiSelectPotionIcon() const;
 		void SkyUiSelectSoulGemIcon() const;
 		void SkyUiSelectSoulGemStatusIcon(bool grand) const;
-
-		void I4ExtendItemData() const;
 
 		// Helpers
 
