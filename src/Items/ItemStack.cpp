@@ -280,7 +280,6 @@ namespace QuickLoot::Items
 		if (const auto container = _container.get()) {
 			const auto player = RE::PlayerCharacter::GetSingleton();
 			const auto containerActor = skyrim_cast<RE::Actor*>(container.get());
-			const auto extraList = GetInventoryEntryExtraListForRemoval(_entry.get(), count, container.get() != player);
 			const auto stealing = _data.isStealing;
 			const auto value = _data.value;
 			const auto reason = stealing ? RE::ITEM_REMOVE_REASON::kSteal : RE::ITEM_REMOVE_REASON::kStoreInContainer;
@@ -301,7 +300,7 @@ namespace QuickLoot::Items
 			actor->PlayPickUpSound(_object, true, false);
 			{
 				PROFILE_SCOPE_NAMED("RE::TESObjectREFR::RemoveItem")
-				container->RemoveItem(_object, count, reason, extraList, actor);
+				container->RemoveItem(_object, count, reason, nullptr, actor);
 			}
 			{
 				PROFILE_SCOPE_NAMED("RE::TESBoundObject::HandleRemoveItemFromContainer")
@@ -591,12 +590,5 @@ namespace QuickLoot::Items
 		using func_t = decltype(&IsPlayerAllowedToTakeItemWithValue);
 		REL::Relocation<func_t> func{ RELOCATION_ID(39584, 40670) };
 		return func(player, ownerNpcOrFaction, value);
-	}
-
-	RE::ExtraDataList* ItemStack::GetInventoryEntryExtraListForRemoval(RE::InventoryEntryData* entry, int count, bool isViewingContainer)
-	{
-		using func_t = decltype(&GetInventoryEntryExtraListForRemoval);
-		REL::Relocation<func_t> func{ RELOCATION_ID(50948, 51825) };
-		return func(entry, count, isViewingContainer);
 	}
 }
