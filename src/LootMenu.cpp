@@ -610,6 +610,7 @@ namespace QuickLoot
 	{
 		PROFILE_SCOPE;
 
+		_inventory.clear();
 		_itemListProvider.ClearElements();
 
 		const auto container = _container.get();
