@@ -16,7 +16,6 @@ namespace QuickLoot::Input
 		ButtonArt& operator=(const ButtonArt&) = delete;
 
 		static ButtonArtIndex GetFrameIndexForDeviceKey(DeviceKey key);
-		static ButtonArtIndex GetFrameIndexForEvent(const std::string_view& event);
 
 	private:
 		static inline bool _initialized = false;

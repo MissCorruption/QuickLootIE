@@ -261,23 +261,6 @@ namespace QuickLoot::Input
 		}
 	}
 
-	bool QUsingGamepad(RE::BSInputDeviceManager* _this)
-	{
-		if (REL::Module::IsVR()) {
-			return false;
-		}
-
-		// GOG (1.6.1179) uses a different id, but the 1.7.x updates go back to 443396.
-		uint64_t aeId =
-			REL::Module::get().version() == REL::Version(1, 6, 1179, 0) ? 510926 :
-			REL::Module::get().version() >= REL::Version(1, 6, 1130, 0) ? 443396 :
-																		  68622;
-
-		using func_t = decltype(&QUsingGamepad);
-		REL::Relocation<func_t> func{ RELOCATION_ID(67320, aeId) };
-		return func(_this);
-	}
-
 	std::vector<Keybinding> InputManager::GetButtonBarKeybindings()
 	{
 		std::vector<Keybinding> filtered{};
@@ -375,7 +358,7 @@ namespace QuickLoot::Input
 	{
 		const auto it = std::ranges::find_if(_keybindings, [&](const Keybinding& keybinding) {
 			return keybinding.inputKey.deviceType == deviceType &&
-			       keybinding.inputKey.keyCode == mapping.inputKey &&
+			       keybinding.inputKey.keyCode == NormalizeScePadOffsetToXInput(mapping.inputKey, deviceType) &&
 			       !keybinding.flags.all(KeybindingFlags::kGlobal);
 		});
 
@@ -408,8 +391,9 @@ namespace QuickLoot::Input
 
 	bool InputManager::IsKeyPressed(DeviceKey key)
 	{
-		const auto device = GetInputDevice(key.deviceType);
-		return device && device->IsPressed(key.keyCode);
+		const auto [deviceType, keyCode] = key;
+		const auto device = GetInputDevice(deviceType);
+		return device && device->IsPressed(NormalizeXInputToScePadOffset(keyCode, deviceType));
 	}
 
 	RE::BSInputDevice* InputManager::GetInputDevice(DeviceType deviceType)
@@ -510,6 +494,7 @@ namespace QuickLoot::Input
 
 		const auto activateKey = RE::ControlMap::GetSingleton()->GetMappedKey("Activate", event->GetDevice());
 
+		// Both of these ids may be SCE offsets, but they should be consistent.
 		if (event->GetIDCode() != activateKey) {
 			return false;
 		}

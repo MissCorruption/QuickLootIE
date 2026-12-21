@@ -39,6 +39,7 @@ namespace QuickLoot::Input
 
 	struct DeviceKey
 	{
+		// Gamepad codes are always stored in XInput format.
 		DeviceType deviceType;
 		uint32_t keyCode;
 
@@ -123,18 +124,38 @@ namespace QuickLoot::Input
 		bool isModifierSatisfied = false;
 	};
 
+	inline uint32_t NormalizeScePadOffsetToXInput(uint32_t keyCode, DeviceType deviceType = RE::INPUT_DEVICE::kGamepad)
+	{
+		if (deviceType == RE::INPUT_DEVICE::kGamepad &&
+			RE::ControlMap::GetSingleton()->GetGamePadType() == RE::PC_GAMEPAD_TYPE::kOrbis) {
+			return SKSE::InputMap::ScePadOffsetToXInput(keyCode);
+		}
+
+		return keyCode;
+	}
+
+	inline uint32_t NormalizeXInputToScePadOffset(uint32_t keyCode, DeviceType deviceType = RE::INPUT_DEVICE::kGamepad)
+	{
+		if (deviceType == RE::INPUT_DEVICE::kGamepad &&
+			RE::ControlMap::GetSingleton()->GetGamePadType() == RE::PC_GAMEPAD_TYPE::kOrbis) {
+			return SKSE::InputMap::XInputToScePadOffset(keyCode);
+		}
+
+		return keyCode;
+	}
+
 	inline bool IsVrPrimary(DeviceType deviceType)
 	{
 		return deviceType == DeviceType::kOculusPrimary ||
-		       deviceType == DeviceType::kVivePrimary ||
-		       deviceType == DeviceType::kWMRPrimary;
+			deviceType == DeviceType::kVivePrimary ||
+			deviceType == DeviceType::kWMRPrimary;
 	}
 
 	inline bool IsVrSecondary(DeviceType deviceType)
 	{
 		return deviceType == DeviceType::kOculusSecondary ||
-		       deviceType == DeviceType::kViveSecondary ||
-		       deviceType == DeviceType::kWMRSecondary;
+			deviceType == DeviceType::kViveSecondary ||
+			deviceType == DeviceType::kWMRSecondary;
 	}
 
 	inline DeviceKey NormalizeDeviceKey(DeviceType deviceType, uint32_t keyCode)
@@ -155,11 +176,25 @@ namespace QuickLoot::Input
 			keyCode = VRInput::kGrip;
 		}
 
-		if (deviceType == RE::INPUT_DEVICE::kGamepad &&
-			RE::ControlMap::GetSingleton()->GetGamePadType() == RE::PC_GAMEPAD_TYPE::kOrbis) {
-			keyCode = SKSE::InputMap::ScePadOffsetToXInput(keyCode);
-		}
+		keyCode = NormalizeScePadOffsetToXInput(keyCode, deviceType);
 
 		return DeviceKey::Get(deviceType, keyCode);
+	}
+
+	inline bool QUsingGamepad(RE::BSInputDeviceManager* _this)
+	{
+		if (REL::Module::IsVR()) {
+			return false;
+		}
+
+		// GOG (1.6.1179) uses a different id, but the 1.7.x updates go back to 443396.
+		uint64_t aeId =
+			REL::Module::get().version() == REL::Version(1, 6, 1179, 0) ? 510926 :
+			REL::Module::get().version() >= REL::Version(1, 6, 1130, 0) ? 443396 :
+			68622;
+
+		using func_t = decltype(&QUsingGamepad);
+		REL::Relocation<func_t> func{ RELOCATION_ID(67320, aeId) };
+		return func(_this);
 	}
 }

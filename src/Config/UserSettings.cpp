@@ -113,7 +113,7 @@ namespace QuickLoot::Config
 		if (skseKey >= 266) {
 			return {
 				.deviceType = Input::DeviceType::kGamepad,
-				.keyCode = static_cast<uint16_t>(SKSE::InputMap::GamepadKeycodeToMask(skseKey))
+				.keyCode = static_cast<uint16_t>(Input::NormalizeScePadOffsetToXInput(SKSE::InputMap::GamepadKeycodeToMask(skseKey)))
 			};
 		}
 

@@ -21,30 +21,6 @@ namespace QuickLoot::Input
 		}
 	}
 
-	ButtonArtIndex ButtonArt::GetFrameIndexForEvent(const std::string_view& event)
-	{
-		Initialize();
-
-		const auto input = RE::BSInputDeviceManager::GetSingleton();
-		const auto controlMap = RE::ControlMap::GetSingleton();
-
-		if (!input || !controlMap) {
-			return ButtonArtIndex::kNoMapping;
-		}
-
-		if (input->IsGamepadEnabled()) {
-			return GetFrameIndexForGamepadInput(LOWORD(controlMap->GetMappedKey(event, RE::INPUT_DEVICE::kGamepad)));
-		}
-
-		const auto index = GetFrameIndexForKeyboardKey(LOWORD(controlMap->GetMappedKey(event, RE::INPUT_DEVICE::kKeyboard)));
-
-		if (index != ButtonArtIndex::kNoMapping) {
-			return index;
-		}
-
-		return GetFrameIndexForMouseButton(LOWORD(controlMap->GetMappedKey(event, RE::INPUT_DEVICE::kMouse)));
-	}
-
 	ButtonArtIndex ButtonArt::GetFrameIndexForKeyboardKey(uint16_t keyCode)
 	{
 		// Keyboard scan codes correspond 1:1 to frame indices.
