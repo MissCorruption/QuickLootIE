@@ -554,6 +554,11 @@ namespace QuickLoot::Items
 			return EnchantmentType::kCannotDisenchant;
 		}
 
+		// Staff enchantments can never be learned
+		if (const auto weapon = _object->As<RE::TESObjectWEAP>(); weapon && weapon->IsStaff()) {
+			return EnchantmentType::kNone;
+		}
+
 		if (const auto reference = _dropRef.get()) {
 			if (const auto extraEnchantment = reference->extraList.GetByType<RE::ExtraEnchantment>()) {
 				enchantment = extraEnchantment->enchantment;
