@@ -550,7 +550,7 @@ namespace QuickLoot::Items
 		auto enchantment = enchantable ? enchantable->formEnchanting : nullptr;
 		bool isCustomEnchantment = false;
 
-		if (!keywordForm || keywordForm->HasKeyword(magicDisallowEnchanting)) {
+		if (keywordForm && keywordForm->HasKeyword(magicDisallowEnchanting)) {
 			return EnchantmentType::kCannotDisenchant;
 		}
 
@@ -558,6 +558,16 @@ namespace QuickLoot::Items
 			if (const auto extraEnchantment = reference->extraList.GetByType<RE::ExtraEnchantment>()) {
 				enchantment = extraEnchantment->enchantment;
 				isCustomEnchantment = true;
+			}
+		}
+		// moreHUD doesn't check this since it only deals with floor items.
+		else if (_entry->extraLists) {
+			for (const auto& extraList : *_entry->extraLists) {
+				if (const auto extraEnchantment = extraList ? extraList->GetByType<RE::ExtraEnchantment>() : nullptr) {
+					enchantment = extraEnchantment->enchantment;
+					isCustomEnchantment = true;
+					break;
+				}
 			}
 		}
 
